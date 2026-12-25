@@ -35,4 +35,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cp mobile/android/app/build/outputs/apk/release/app-release.apk catatan-keuangan-android.apk
-          gh release create v0.2.0 catatan-keuangan-android.apk --target "$GITHUB_SHA" --prerelease --title "Catatan Keuangan v0.2.0 Android Preview" --notes "APK preview Android. Belum diuji pada perangkat fisik. iPhone belum tersedia."
+          gh release create v0.2.1 catatan-keuangan-android.apk --target "$GITHUB_SHA" --prerelease --title "Catatan Keuangan v0.2.1 Android Preview" --notes "APK preview Android dengan tombol Kembali. Belum diuji pada perangkat fisik. iPhone belum tersedia."
