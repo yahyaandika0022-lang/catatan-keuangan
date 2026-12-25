@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Catatan Keuangan",
+    "slug": "catatan-keuangan",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.catatan.keuangan"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#101817",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "package": "com.catatan.keuangan"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sharing"
+    ]
+  }
+}
