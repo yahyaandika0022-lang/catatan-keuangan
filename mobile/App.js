@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react';
-import {View,Text,ScrollView,Pressable,TextInput,Switch,Alert,StyleSheet,SafeAreaView,Platform,LayoutAnimation,KeyboardAvoidingView} from 'react-native';
+import {View,Text,ScrollView,Pressable,TextInput,Switch,Alert,StyleSheet,SafeAreaView,Platform,LayoutAnimation,KeyboardAvoidingView,BackHandler} from 'react-native';
 import {StatusBar} from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
@@ -29,11 +29,14 @@ export default function App(){
  const t=s=>state.lang==='en'?(dict[s]||s):s;
  const bg=state.dark?'#000000':'#f2f2f0',card=state.dark?'#101010':'#ffffff',fg=state.dark?'#f1f1f1':'#171817',mut=state.dark?'#b4b4b4':'#606864',line=state.dark?'#303030':'#d4d4d1';
  const go=s=>{LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);setScreen(s)};
+ const parents={list:'home',entry:'list',report:'list',import:'list',preview:'import',settings:'home'};
+ function navigateBack(){if(!parents[screen])return false;go(parents[screen]);return true}
+ useEffect(()=>{const subscription=BackHandler.addEventListener('hardwareBackPress',navigateBack);return ()=>subscription.remove()},[screen]);
  const label=s=><Text style={[styles.label,{color:mut}]}>{t(s)}</Text>;
  const title=s=><Text style={[styles.title,{color:fg}]}>{t(s)}</Text>;
  const button=(s,fn,primary=false)=><Pressable key={s} onPress={fn} style={({pressed})=>[styles.button,{backgroundColor:primary?'#78e0b7':card,borderColor:primary?'#78e0b7':line,opacity:pressed?.65:1}]}><Text style={{color:primary?'#10231b':fg,fontWeight:'600'}}>{t(s)}</Text></Pressable>;
  const input=(value,fn,placeholder='',numeric=false)=><TextInput value={value} onChangeText={fn} placeholder={t(placeholder)} placeholderTextColor={mut} keyboardType={numeric?'number-pad':'default'} style={[styles.input,{color:fg,borderColor:line,backgroundColor:card}]}/>;
- const back=s=>button('‹ '+t('Kembali'),()=>go(s));
+ const back=s=>null;
  const cats=[...new Set([...defaults,...(state.cats[group]||[]),...state.rows.filter(r=>r.group===group).map(r=>r.category)])];
  const change=(k,v)=>setEntry(e=>({...e,[k]:v}));
  function openGroup(g){setGroup(g);go('list')}
@@ -62,6 +65,7 @@ export default function App(){
  function shift(n){let [y,m]=month.split('-').map(Number),d=new Date(y,m-1+n,1);setMonth(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));setStart('');setEnd('')}
  return <SafeAreaView style={{flex:1,backgroundColor:bg,paddingTop:Platform.OS==='android'?30:0}}><StatusBar style={state.dark?'light':'dark'}/><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,paddingBottom:50}}>
  <View style={[styles.header,{borderColor:line}]}><Logo/><Text style={{fontSize:20,fontWeight:'800',color:fg,flexShrink:1}}>Catatan Keuangan</Text><Pressable onPress={()=>go('settings')} style={{marginLeft:'auto',padding:8}}><Text style={{color:fg,fontSize:24}}>⚙</Text></Pressable></View>
+ {screen!=='home'&&<Pressable accessibilityRole="button" accessibilityLabel={t('Kembali')} onPress={navigateBack} style={[styles.button,{alignSelf:'flex-start',backgroundColor:card,borderColor:line,paddingHorizontal:18,marginBottom:8}]}><Text style={{color:fg,fontSize:17,fontWeight:'700'}}>‹  {t('Kembali')}</Text></Pressable>}
  {screen==='home'&&<>{title('Pilih Keuangan')}<Text style={[styles.sub,{color:mut}]}>{t('Kelola catatan keuanganmu.')}</Text>{groups.map((g,i)=><Pressable key={g} onPress={()=>openGroup(g)} style={[styles.tile,{backgroundColor:card,borderColor:line}]}><View style={styles.icon}><Text style={{color:'#78e0b7',fontSize:25}}>{['◉','⌂','▣'][i]}</Text></View><Text style={{color:fg,fontSize:21,fontWeight:'700',flex:1}}>{t(g)}</Text><Text style={{color:mut,fontSize:24}}>›</Text></Pressable>)}</>}
  {screen==='list'&&<>{back('home')}{title(group)}<View style={styles.actions}>{button('Tambah transaksi',()=>openEntry(),true)}{button('Impor',()=>go('import'))}{button('Rekap bulanan',()=>{setMonth(today().slice(0,7));setStart('');setEnd('');go('report')})}</View>{label('Daftar transaksi')}{!rows.length&&label('Belum ada transaksi.')}{rows.map((r,i)=><View key={r.id}>{(i===0||rows[i-1].date!==r.date)&&label(r.date)}<View style={[styles.panel,{backgroundColor:card,borderColor:line}]}><Text style={{color:fg,fontWeight:'700',fontSize:18}}>{r.name} · {money(r.amount)}</Text><Text style={{color:mut}}>{r.category} · {t(r.type)}</Text><View style={styles.actions}>{button('Edit',()=>openEntry(r))}{button('Hapus',()=>remove(r.id))}</View></View></View>)}</>}
  {screen==='entry'&&<>{back('list')}{title(editing?'Edit':'Tambah transaksi')}{label('Tanggal')}{input(entry.date,v=>change('date',v),'YYYY-MM-DD')}{label('Nama transaksi')}{input(entry.name,v=>change('name',v))}{label('Jenis')}<View style={styles.actions}>{['Pengeluaran','Pemasukan'].map(x=>button(x,()=>change('type',x),entry.type===x))}</View>{label('Kategori')}<View style={styles.actions}>{cats.map(c=>button(c,()=>change('category',c),entry.category===c))}</View>{button('Tambah kategori',()=>setAdding(!adding))}{adding&&<>{input(newCat,setNewCat,'Kategori baru')}<View style={styles.actions}>{button('Simpan',addCat,true)}{button('Batal',()=>setAdding(false))}</View></>}{label('Nominal')}{input(format(entry.amount),v=>change('amount',digits(v)),'100.000',true)}{label('Keterangan')}{input(entry.note,v=>change('note',v))}<View style={styles.actions}>{button('Simpan',saveEntry,true)}</View></>}
