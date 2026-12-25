@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catatan Keuangan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e1e1df;color:#171817;font:16px system-ui,sans-serif}body.dark{background:#181918;color:#eee;--bg:#262726;--card:#333432;--line:#50514e;--mut:#bbb}main{--bg:#f2f2f0;--card:#fafafa;--line:#d4d4d1;--mut:#616866;background:var(--bg);border:1px solid var(--line);border-radius:28px 28px 0 0;max-width:590px;min-height:100vh;margin:16px auto 0;padding:26px}body.dark main{--bg:#262726;--card:#333432;--line:#50514e;--mut:#bbb}.status{display:flex;justify-content:space-between;font-size:14px;font-weight:700}header{display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--line);padding:30px 0 18px;font-size:27px;font-weight:750;gap:10px}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 14px}header button{position:absolute;right:0;bottom:16px;font-size:23px}h1{text-align:center;font-size:34px;margin:36px 0 10px}p{color:var(--mut)}.sub{text-align:center;margin:0 0 28px}.tile{display:flex;align-items:center;width:100%;text-align:left;gap:18px;padding:17px;border-radius:20px;margin:12px 0}.icon{background:#181918;color:white;border-radius:16px;width:66px;height:68px;display:grid;place-items:center;font-size:32px;flex-shrink:0}.tile strong{font-size:22px}.tile small{display:block;color:var(--mut);font-size:16px;margin-top:4px}.arrow{margin-left:auto;font-size:24px}footer{border-top:1px solid var(--line);color:var(--mut);margin-top:30px;padding-top:16px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}label{display:block;margin:12px 0 4px}input,select{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:10px}h2{font-size:22px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.pie{width:150px;aspect-ratio:1;border-radius:50%;margin:18px auto}.mut{color:var(--mut);font-size:14px}svg{width:36px;height:36px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(max-width:600px){main{margin:0;border-radius:0;border:0;padding:20px}header{font-size:22px}.icon{width:54px;height:56px}.tile strong{font-size:19px}}
+
+button{transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+button:hover{box-shadow:0 4px 14px #00000012;transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+#page > *{animation:appear .28s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.dark{background:#000;color:#f1f1f1;color-scheme:dark}
+body.dark main{--bg:#000;--card:#101010;--line:#303030;--mut:#b4b4b4;background:#000}
+body.dark .icon{background:#181818;border:1px solid #333}
+body.dark button:hover{background:#191919}
+button,input{transition:background .18s ease,border-color .18s ease}
+.brand-logo{width:42px;height:42px;stroke:none;flex-shrink:0}</style>
+<main><div class="status"><span>9:41</span><span>● ● ▰</span></div><header><svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Logo Catatan Keuangan">
+  <rect width="128" height="128" rx="30" fill="#101817"/>
+  <path d="M35 28h50a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H35a9 9 0 0 1-9-9V37a9 9 0 0 1 9-9Z" fill="#1e3933" stroke="#78e0b7" stroke-width="5"/>
+  <path d="M40 29v72" stroke="#78e0b7" stroke-width="4"/>
+  <path d="M52 81V65m14 16V54m14 27V43" stroke="#78e0b7" stroke-width="8" stroke-linecap="round"/>
+  <path d="M52 91h32" stroke="#78e0b7" stroke-width="3" stroke-linecap="round"/>
+</svg><span>Catatan Keuangan</span><button onclick="settings()" aria-label="Pengaturan">⚙</button></header><section id="page"></section><footer>Catatan Keuangan · Prototipe interaktif · Data lokal browser</footer></main>
+<script>
+const page=document.getElementById('page'), groups=['Pribadi','Keluarga','Bisnis'], symbols=['♙','⌂','▣'], descriptions=['Kelola keuangan pribadi','Kelola keuangan keluarga','Kelola keuangan bisnis'];
+let data=JSON.parse(localStorage.getItem('ck-demo')||'[]'), group=groups[0], edit=-1;
+const save=()=>localStorage.setItem('ck-demo',JSON.stringify(data)), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), rup=n=>'Rp '+Number(n).toLocaleString('id-ID'), today=()=>new Date().toLocaleDateString('sv-SE');
+function home(){page.innerHTML='<h1>Pilih Keuangan</h1><p class="sub">Kelola catatan keuanganmu.</p>'+groups.map((g,i)=>'<button class="tile" onclick="openGroup('+i+')"><span class="icon">'+symbols[i]+'</span><span><strong>'+g+'</strong><small>'+descriptions[i]+'</small></span><span class="arrow">›</span></button>').join('')}
+function openGroup(i){group=groups[i];list()}
+function list(){let rows=data.map((r,i)=>({...r,i})).filter(r=>r.group===group).sort((a,b)=>b.date.localeCompare(a.date)), last='';page.innerHTML='<div class="actions"><button onclick="home()">‹ Beranda</button></div><h1>'+group+'</h1><div class="actions"><button onclick="showEntry()">+ Tambah</button><button onclick="imports()">Impor</button><button onclick="report()">Rekap Bulanan</button></div><h2>Daftar transaksi</h2>'+(rows.map(r=>{let h=r.date!==last?'<h2>'+esc(r.date)+'</h2>':'';last=r.date;return h+'<div class="panel"><div class="row"><b>'+esc(r.name)+'</b><b>'+rup(r.amount)+'</b></div><p>'+esc(r.category)+' · '+esc(r.type)+'</p><button onclick="showEntry('+r.i+')">Edit</button> <button onclick="removeRow('+r.i+')">Hapus</button></div>'}).join('')||'<p>Belum ada transaksi.</p>')}
+function removeRow(i){if(confirm('Hapus transaksi ini?')){data.splice(i,1);save();list()}}
+function showEntry(i=-1){edit=i;let r=data[i]||{date:today(),type:'Pengeluaran',category:'',name:'',amount:'',note:''};page.innerHTML='<div class="actions"><button onclick="list()">‹ Kembali</button></div><h2>Transaksi</h2><form id="entry" class="panel"><label>Tanggal</label><input name="date" type="date" required value="'+esc(r.date)+'"><label>Nama transaksi</label><input name="name" required value="'+esc(r.name)+'"><label>Jenis</label><select name="type">'+['Pengeluaran','Pemasukan'].map(t=>'<option '+(t===r.type?'selected':'')+'>'+t+'</option>').join('')+'</select><label>Kategori</label><input name="category" list="cats" required value="'+esc(r.category)+'"><datalist id="cats">'+['Makanan','Transportasi','Gaji',...new Set(data.filter(x=>x.group===group).map(x=>x.category))].map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist><label>Nominal</label><input name="amount" type="number" min="1" required value="'+esc(r.amount)+'"><label>Keterangan</label><input name="note" value="'+esc(r.note)+'"><div class="actions"><button>Simpan</button></div></form>';document.getElementById('entry').onsubmit=e=>{e.preventDefault();let r=Object.fromEntries(new FormData(e.target));r.group=group;r.amount=Number(r.amount);if(edit<0)data.push(r);else data[edit]=r;save();list()}}
+function report(){let m=today().slice(0,7);page.innerHTML='<div class="actions"><button onclick="list()">‹ Kembali</button></div><h2>Rekap '+group+'</h2><label>Bulan</label><input id="month" type="month" value="'+m+'"><div class="actions"><button onclick="shift(-1)">‹</button><button onclick="shift(1)">›</button></div><label>Rentang khusus (opsional)</label><div class="row"><input id="start" type="date"><input id="end" type="date"></div><div id="chart"></div><button onclick="window.print()">Cetak / Simpan PDF</button>';['month','start','end'].forEach(id=>document.getElementById(id).onchange=draw);draw()}
+function shift(n){let el=document.getElementById('month'),d=new Date(el.value+'-01T12:00:00');d.setMonth(d.getMonth()+n);el.value=d.toLocaleDateString('sv-SE').slice(0,7);document.getElementById('start').value='';document.getElementById('end').value='';draw()}
+function draw(){let m=document.getElementById('month').value,a=document.getElementById('start').value,b=document.getElementById('end').value,rows=data.filter(r=>r.group===group&&(a&&b?r.date>=a&&r.date<=b:r.date.startsWith(m))),cats={},colors=['#527d70','#bd7954','#6b77a5','#b79b50','#946c9b'];rows.filter(r=>r.type==='Pengeluaran').forEach(r=>cats[r.category]=(cats[r.category]||0)+Number(r.amount));let entries=Object.entries(cats),total=entries.reduce((s,x)=>s+x[1],0),pos=0,stops=entries.map(([k,v],i)=>{let start=pos;pos+=v/total*100;return colors[i%5]+' '+start+'% '+pos+'%'});document.getElementById('chart').innerHTML='<div class="panel"><h2>Pengeluaran per kategori</h2>'+(total?'<div class="pie" style="background:conic-gradient('+stops.join(',')+')"></div>':'<p>Belum ada pengeluaran.</p>')+entries.map(([k,v],i)=>'<div class="row"><span style="color:'+colors[i%5]+'">● '+esc(k)+'</span>'+rup(v)+'</div>').join('')+'</div><h2>Transaksi</h2>'+rows.map(r=>'<div class="row panel">'+esc(r.date)+' · '+esc(r.name)+' '+rup(r.amount)+'</div>').join('')}
+function imports(){page.innerHTML='<div class="actions"><button onclick="list()">‹ Kembali</button></div><h2>Impor '+group+'</h2><p>Gunakan template CSV atau Excel. Prototipe ini mendukung impor CSV.</p><button onclick="template()">Unduh template CSV</button><label>Pilih file CSV</label><input id="file" type="file" accept=".csv"><div id="preview"></div>';document.getElementById('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;let lines=(await f.text()).trim().split(/\r?\n/),head=lines.shift().split(',').map(s=>s.trim().toLowerCase()),required=['tanggal','nama','kategori','nominal','jenis','keterangan'];if(!required.every(k=>head.includes(k))){document.getElementById('preview').textContent='Kolom tidak sesuai template.';return}let rows=lines.filter(Boolean).map(l=>{let c=l.split(',');let v=k=>(c[head.indexOf(k)]||'').trim();return {date:v('tanggal'),name:v('nama'),category:v('kategori'),amount:Number(v('nominal')),type:v('jenis'),note:v('keterangan'),group}});let valid=rows.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.name&&r.category&&r.amount>0&&['Pemasukan','Pengeluaran'].includes(r.type));let preview=document.getElementById('preview');preview.innerHTML='<p>'+valid.length+' valid, '+(rows.length-valid.length)+' tidak valid.</p>'+valid.map(r=>'<div class="panel">'+esc(r.name)+' · '+rup(r.amount)+'</div>').join('')+'<button id="commit">Simpan yang valid</button>';document.getElementById('commit').onclick=()=>{for(let r of valid){let dup=data.some(x=>x.group===group&&x.date===r.date&&x.name===r.name&&x.amount===r.amount&&x.type===r.type);if(!dup||confirm('Duplikat '+r.name+'. Tetap impor?'))data.push(r)}save();list()}}}
+function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function template(){download('template.csv','tanggal,nama,kategori,nominal,jenis,keterangan\n'+today()+',Makan,Makanan,25000,Pengeluaran,\n','text/csv')}
+function settings(){page.innerHTML='<div class="actions"><button onclick="home()">‹ Beranda</button></div><h2>Pengaturan</h2><div class="panel"><button onclick="theme(false)">Terang</button> <button onclick="theme(true)">Gelap</button></div><div class="panel"><button onclick="download(\'cadangan.json\',JSON.stringify(data),\'application/json\')">Ekspor cadangan</button><label>Pulihkan cadangan JSON</label><input type="file" accept=".json" onchange="restore(this)"></div>'}
+
+const dictionary={
+'Pilih Keuangan':'Choose Finance','Kelola catatan keuanganmu.':'Manage your financial records.',
+'Pribadi':'Personal','Keluarga':'Family','Bisnis':'Business',
+'Kelola keuangan pribadi':'Manage personal finances','Kelola keuangan keluarga':'Manage family finances','Kelola keuangan bisnis':'Manage business finances',
+'‹ Beranda':'‹ Home','‹ Kembali':'‹ Back','Pengaturan':'Settings',
+'+ Tambah':'+ Add','Impor':'Import','Rekap Bulanan':'Monthly Report','Daftar transaksi':'Transaction list',
+'Belum ada transaksi.':'No transactions yet.','Hapus':'Delete','Transaksi':'Transaction',
+'Tanggal':'Date','Nama transaksi':'Transaction name','Jenis':'Type','Kategori':'Category','Nominal':'Amount','Keterangan':'Notes','Simpan':'Save',
+'Pengeluaran':'Expense','Pemasukan':'Income','Bulan':'Month','Rentang khusus (opsional)':'Custom range (optional)',
+'Cetak / Simpan PDF':'Print / Save PDF','Pengeluaran per kategori':'Expenses by category','Belum ada pengeluaran.':'No expenses yet.',
+'Terang':'Light','Gelap':'Dark','Ekspor cadangan':'Export backup','Pulihkan cadangan JSON':'Restore JSON backup',
+'Unduh template CSV':'Download CSV template','Pilih file CSV':'Choose CSV file',
+'Gunakan template CSV atau Excel. Prototipe ini mendukung impor CSV.':'This prototype supports CSV import.',
+'Catatan Keuangan · Prototipe interaktif · Data lokal browser':'Finance Notes · Interactive prototype · Local browser data'
+};
+let language=localStorage.getItem('ck-language')||'id';
+function translateText(text){
+ if(language!=='en')return text;
+ let trimmed=text.trim(); if(!trimmed)return text;
+ let translated=dictionary[trimmed];
+ if(!translated){
+  for(const [id,en] of [['Rekap ','Report '],['Impor ','Import ']]){
+   if(trimmed.startsWith(id)){let tail=trimmed.slice(id.length);translated=en+(dictionary[tail]||tail);break}
+  }
+ }
+ return translated?text.replace(trimmed,translated):text;
+}
+function localize(){
+ if(language!=='en')return;
+ let walker=document.createTreeWalker(page,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){let n=walker.currentNode;if(!n.parentElement.closest('input,textarea,script')){if(n.parentElement.tagName==='OPTION'&&!n.parentElement.hasAttribute('value'))n.parentElement.value=n.nodeValue;let t=translateText(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}}
+}
+function setLanguage(l){language=l;localStorage.setItem('ck-language',l);document.documentElement.lang=l;location.reload()}
+const originalSettings=settings;
+settings=function(){originalSettings();page.insertAdjacentHTML('beforeend','<div class="panel"><label>Bahasa / Language</label><div class="actions"><button onclick="setLanguage(&quot;id&quot;)">Indonesia</button><button onclick="setLanguage(&quot;en&quot;)">English</button></div></div>');localize()};
+new MutationObserver(localize).observe(page,{childList:true,subtree:true});
+function theme(d){document.body.classList.toggle('dark',d);localStorage.setItem('ck-dark',d?'1':'0')}
+async function restore(el){try{let d=JSON.parse(await el.files[0].text());if(!Array.isArray(d)||!d.every(r=>groups.includes(r.group)&&r.date&&r.name&&Number(r.amount)>0))throw Error();if(confirm('Ganti seluruh data dengan cadangan?')){data=d;save();home()}}catch{alert('Cadangan tidak valid.')}}
+theme(localStorage.getItem('ck-dark')==='1');document.documentElement.lang=language;if(language==='en')document.querySelector('footer').textContent=dictionary[document.querySelector('footer').textContent];home();localize();
+const customCategories=JSON.parse(localStorage.getItem('ck-categories')||'{}');
+const previousEntry=showEntry;
+showEntry=function(i=-1){
+ previousEntry(i);
+ const entry=document.getElementById('entry'),category=entry.elements.category,amount=entry.elements.amount, cats=document.getElementById('cats');
+ for(const c of customCategories[group]||[]){let opt=document.createElement('option');opt.value=c;cats.appendChild(opt)}
+ const add=document.createElement('button');add.type='button';add.textContent=language==='en'?'+ Add category':'+ Tambah kategori';
+ const box=document.createElement('div');box.hidden=true;
+ const nameInput=document.createElement('input');nameInput.placeholder=language==='en'?'New category name':'Nama kategori baru';
+ const confirmButton=document.createElement('button');confirmButton.type='button';confirmButton.textContent=language==='en'?'Save category':'Simpan kategori';
+ const cancelButton=document.createElement('button');cancelButton.type='button';cancelButton.textContent=language==='en'?'Cancel':'Batal';
+ box.append(nameInput,confirmButton,cancelButton);
+ category.insertAdjacentElement('afterend',add);add.insertAdjacentElement('afterend',box);
+ add.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)nameInput.focus()};
+ nameInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmButton.click()}});
+ cancelButton.onclick=()=>{box.hidden=true;nameInput.value=''};
+ confirmButton.onclick=()=>{
+  let name=nameInput.value.trim();
+  if(!name){nameInput.focus();return}
+  let existing=Array.from(cats.options).find(o=>o.value.toLowerCase()===name.toLowerCase());
+  if(existing){category.value=existing.value;box.hidden=true;nameInput.value='';return}
+  (customCategories[group]??=[]).push(name);
+  localStorage.setItem('ck-categories',JSON.stringify(customCategories));
+  let opt=document.createElement('option');opt.value=name;cats.appendChild(opt);category.value=name;
+  box.hidden=true;nameInput.value='';
+ };
+ const format=v=>v.replace(/\D/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ amount.type='text';amount.inputMode='numeric';amount.pattern='[0-9.]*';amount.value=format(amount.value);
+ amount.addEventListener('input',()=>{amount.value=format(amount.value)});
+ entry.addEventListener('submit',()=>{amount.value=amount.value.replace(/\./g,'')},true);
+};
+</script></html>
