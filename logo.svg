@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Logo Catatan Keuangan">
+  <rect width="128" height="128" rx="30" fill="#101817"/>
+  <path d="M35 28h50a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H35a9 9 0 0 1-9-9V37a9 9 0 0 1 9-9Z" fill="#1e3933" stroke="#78e0b7" stroke-width="5"/>
+  <path d="M40 29v72" stroke="#78e0b7" stroke-width="4"/>
+  <path d="M52 81V65m14 16V54m14 27V43" stroke="#78e0b7" stroke-width="8" stroke-linecap="round"/>
+  <path d="M52 91h32" stroke="#78e0b7" stroke-width="3" stroke-linecap="round"/>
+</svg>
